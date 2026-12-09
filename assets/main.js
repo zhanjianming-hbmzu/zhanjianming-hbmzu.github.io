@@ -44,7 +44,6 @@
   const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const external = (url, label) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   const authorName = author => (typeof author === 'string' ? author : author.name || '').replace(/\s+0001$/, '');
-  const isFuture = p => p.futureIssue || Number(p.year) > 2026;
   function bibtex(p) {
     const clean = v => String(v ?? '').replace(/[&%_#]/g, c => `\\${c}`);
     const kind = ({'proceedings-article':'inproceedings', 'book-chapter':'incollection'})[p.type] || 'article';
@@ -54,9 +53,6 @@
       pages: p.pages, doi: p.doi, url: p.url
     };
     if (kind !== 'article') { fields.booktitle = fields.journal; delete fields.journal; }
-    const notes = [];
-    if (isFuture(p)) notes.push('Future issue year; not included in the through-2026 bibliography');
-    if (notes.length) fields.note = notes.join('; ');
     return `@${kind}{${p.id.replace(/[^\w-]/g, '_')},\n${Object.entries(fields).filter(([, v]) => v).map(([k, v]) => `  ${k} = {${clean(v)}}`).join(',\n')}\n}`;
   }
   document.addEventListener('click', event => {
@@ -82,7 +78,6 @@
   if (document.body.dataset.page !== 'publications') return;
   const search = document.querySelector('#pub-search');
   const year = document.querySelector('#pub-year');
-  const status = document.querySelector('#pub-status');
   const sort = document.querySelector('#pub-sort');
   const list = document.querySelector('#archive-list');
   const count = document.querySelector('#result-count');
@@ -101,7 +96,6 @@
   const params = new URLSearchParams(location.search);
   search.value = params.get('q') || '';
   if ([...year.options].some(o => o.value === params.get('year'))) year.value = params.get('year');
-  if (status && [...status.options].some(o => o.value === params.get('status'))) status.value = params.get('status');
   if ([...sort.options].some(o => o.value === params.get('sort'))) sort.value = params.get('sort');
   currentPage = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
   function renderPublication(p) {
@@ -111,7 +105,7 @@
     const details = [p.volume, p.issue, p.pages].filter(Boolean).map(escape).join(' · ');
     const highlighted = highlights.get(p.id);
     const citation = highlighted ? `<a class="citation-badge" href="${escape(highlighted.metricUrl)}" target="_blank" rel="noopener noreferrer" title="${escape(say('Crossref 引用数据更新于 ', 'Crossref citation data updated on ') + highlighted.checkedAt)}">${say('高引用', 'Highly cited')} · Crossref ${escape(highlighted.citationCount)}</a>` : '';
-    const tags = (isFuture(p) ? `<span class="pub-tag">${say('未来卷期', 'Future issue')}</span>` : '') + citation;
+    const tags = citation;
     const title = String(p.title).replaceAll('$C$', 'C').replaceAll('$\\alpha$', 'α').replaceAll('$(\\mathcal {I},\\mathcal {T})$', '(𝓘,𝓣)');
     return `<li class="publication" data-id="${escape(p.id)}"><div class="pub-year">${escape(p.year)}</div><div><h3 class="pub-title">${external(p.url || source, escape(title))}</h3><p class="pub-authors">${names}</p><div class="pub-detail"><span class="pub-venue">${escape(p.venue || say('期刊信息见来源', 'See source for venue'))}</span><span>${details}</span>${tags}</div><div class="pub-controls">${external(source, p.doi ? 'DOI' : say('记录', 'Record'))}<button class="bib-button" type="button" data-bib="${escape(p.id)}" aria-expanded="false">BibTeX</button></div></div></li>`;
   }
@@ -119,7 +113,6 @@
     const query = new URLSearchParams();
     if (search.value.trim()) query.set('q', search.value.trim());
     if (year.value !== 'all') query.set('year', year.value);
-    if (status && status.value !== 'regular') query.set('status', status.value);
     if (sort.value !== 'new') query.set('sort', sort.value);
     if (currentPage > 1) query.set('page', currentPage);
     try { history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + location.hash); } catch (_) { /* file:// previews may restrict history. */ }
@@ -132,10 +125,6 @@
     const terms = search.value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     results = publications.filter(p => {
       if (year.value !== 'all' && String(p.year) !== year.value) return false;
-      if (status) {
-        if (status.value === 'regular' && isFuture(p)) return false;
-        if (status.value === 'future' && !isFuture(p)) return false;
-      }
       return terms.every(term => searchable.get(p.id).includes(term));
     });
     results.sort((a, b) => sort.value === 'title' ? a.title.localeCompare(b.title) : (Number(a.year) - Number(b.year)) * (sort.value === 'old' ? 1 : -1) || a.title.localeCompare(b.title));
@@ -154,9 +143,9 @@
   }
   let timer;
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => render(true), 120); });
-  [year, status, sort].filter(Boolean).forEach(control => control.addEventListener('change', () => render(true)));
+  [year, sort].forEach(control => control.addEventListener('change', () => render(true)));
   document.querySelector('#filter-reset').addEventListener('click', () => {
-    clearTimeout(timer); search.value = ''; year.value = 'all'; sort.value = 'new'; if (status) status.value = 'regular'; render(true);
+    clearTimeout(timer); search.value = ''; year.value = 'all'; sort.value = 'new'; render(true);
   });
   function changePage(delta) {
     currentPage += delta; render();

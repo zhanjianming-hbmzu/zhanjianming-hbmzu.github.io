@@ -168,14 +168,13 @@ h1, h2, h3, p, li, td, th { overflow-wrap: anywhere; }
 .page-intro { padding-block: clamp(2.25rem, 1rem + 3.5vw, 3.75rem) clamp(1.75rem, 1rem + 2vw, 2.75rem); background: var(--wash); border-bottom: 1px solid var(--line); }
 .page-intro p { color: var(--muted); max-width: 78ch; margin-top: 1.25rem; font-size: 1rem; }
 .page-intro .eyebrow { margin-top: 0; }
-.archive-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem); max-width: 62rem; margin-top: 1.875rem; }
+.archive-stat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem); max-width: 62rem; margin-top: 1.875rem; }
 .archive-stat b { display: block; font: clamp(1.625rem, 1.2rem + 1vw, 2rem)/1.15 var(--serif); color: var(--green); }
 .archive-stat span { display: block; font-size: .875rem; color: var(--muted); margin-top: .375rem; }
 .archive-content { padding-block: clamp(1.75rem, 1rem + 2vw, 2.5rem) var(--section-space); }
-.filters { display: grid; grid-template-areas: "search year status sort reset"; grid-template-columns: minmax(12rem, 1.6fr) minmax(6rem, .6fr) minmax(12rem, 1.3fr) minmax(8rem, .9fr) auto; align-items: end; gap: 1rem; margin-bottom: 1.5rem; scroll-margin-top: calc(var(--header-height) + 1rem); }
+.filters { display: grid; grid-template-areas: "search year sort reset"; grid-template-columns: minmax(12rem, 2fr) minmax(6rem, .65fr) minmax(8rem, .9fr) auto; align-items: end; gap: 1rem; margin-bottom: 1.5rem; scroll-margin-top: calc(var(--header-height) + 1rem); }
 .filter-search { grid-area: search; }
 .filter-year { grid-area: year; }
-.filter-status { grid-area: status; }
 .filter-sort { grid-area: sort; }
 .filters label { display: block; margin-bottom: .375rem; color: var(--muted); font-size: .875rem; }
 .filters input, .filters select { width: 100%; min-width: 0; min-height: 3rem; height: auto; padding: .625rem .75rem; border: 1px solid #b8c7bc; border-radius: 0; background: white; color: var(--ink); font-size: 1rem; line-height: 1.4; }
@@ -226,7 +225,7 @@ h1, h2, h3, p, li, td, th { overflow-wrap: anywhere; }
 
 /* Breakpoints use rem so browser zoom and larger default text trigger reflow. */
 @media (max-width: 70rem) {
-  .filters { grid-template-areas: "search search" "year status" "sort reset"; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters { grid-template-areas: "search search" "year sort" "reset reset"; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 68rem) {
   .header-inner { flex-wrap: wrap; }
@@ -265,7 +264,7 @@ h1, h2, h3, p, li, td, th { overflow-wrap: anywhere; }
 }
 @media (max-width: 40rem) {
   .hero-top { font-size: .75rem; letter-spacing: .04em; }
-  .filters { grid-template-areas: "search search" "year sort" "status status" "reset reset"; }
+  .filters { grid-template-areas: "search search" "year sort" "reset reset"; }
   .publication { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
   .archive-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .student-names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
